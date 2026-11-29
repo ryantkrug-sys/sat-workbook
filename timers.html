@@ -33,12 +33,14 @@ select{font-size:16px;padding:9px;border-radius:8px;border:1px solid #b9c0ca;wid
 <div class="clock" id="clock">00:00</div><div class="done" id="done">Time is up. Stop and put your pencil down.</div>
 <div class="row"><button class="btn" id="go">Start</button><button class="btn alt" id="reset">Reset</button></div>
 <div class="row" id="desmosRow"><a class="btn" href="https://www.desmos.com/testing/collegeboard/graphing" target="_blank" rel="noopener">Open the Desmos testing calculator</a></div>
-<p class="note">Keep this page open while you work; the timer keeps accurate time even if your screen sleeps. On the real test, Reading and Writing modules are 32 minutes each, Math modules are 35 minutes each, with a 10-minute break between the sections.</p>
+<p class="note">Keep this page open and your screen on while you work. The timer counts from your device’s clock, so the time stays correct if you switch apps or tabs, but your browser may pause the display and the end-of-time alert while the page is in the background or the device is asleep. Check the clock when you come back. On the real test, the two Reading and Writing modules are 32 minutes each, then there is a 10-minute break, then the two Math modules are 35 minutes each.</p>
 <p class="note"><a href="index.html">All companion pages</a> · SAT is a registered trademark of the College Board, which does not endorse this product.</p>
 </main><script>
 const M=[];
-[1,2,3].forEach(t=>{[['rw','Reading and Writing',32,27],['math','Math',35,22]].forEach(([k,n,min,q])=>{[1,2].forEach(m=>M.push({id:`t${t}-${k}${m}`,name:`Practice Test ${t} · ${n} · Module ${m}`,min,q,math:k==='math'}));});
- M.push({id:`t${t}-break`,name:`Practice Test ${t} · Break`,min:10,q:0,math:false});});
+[1,2,3].forEach(t=>{const mod=(k,n,min,q,m)=>M.push({id:`t${t}-${k}${m}`,name:`Practice Test ${t} · ${n} · Module ${m}`,min,q,math:k==='math'});
+ mod('rw','Reading and Writing',32,27,1);mod('rw','Reading and Writing',32,27,2);
+ M.push({id:`t${t}-break`,name:`Practice Test ${t} · Break (between Reading and Writing and Math)`,min:10,q:0,math:false});
+ mod('math','Math',35,22,1);mod('math','Math',35,22,2);});
 M.push({id:'custom-25',name:'Practice set · 25 minutes',min:25,q:0,math:true});
 const sel=document.getElementById('sel');M.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name;sel.appendChild(o);});
 let cur,end=null,left=0,tick=null;
@@ -52,6 +54,7 @@ function step(){left=(end-Date.now())/1000;clock.textContent=fmt(left);clock.cla
  if(left<=0){clearInterval(tick);end=null;go.textContent='Start';document.getElementById('done').style.display='block';if(navigator.vibrate)navigator.vibrate([400,200,400]);}}
 go.onclick=()=>{if(end){clearInterval(tick);left=(end-Date.now())/1000;end=null;go.textContent='Resume';}else{if(left<=0)left=cur.min*60;end=Date.now()+left*1000;tick=setInterval(step,250);go.textContent='Pause';document.getElementById('done').style.display='none';}};
 document.getElementById('reset').onclick=()=>load(cur.id);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&end)step();});
 sel.onchange=()=>load(sel.value);window.onhashchange=()=>load(location.hash.slice(1));
 load(location.hash.slice(1));
 </script></body></html>
