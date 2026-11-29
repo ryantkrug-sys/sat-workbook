@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Module Timer · Digital SAT Practice Workbook</title><style>
+:root{--ink:#1b1d22;--muted:#5d6470;--rule:#dfe3e8;--math:#1f3a5f;--rw:#7a1f3d;--soft:#f3f5f8}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;line-height:1.45}
+header{position:sticky;top:0;background:var(--accent);color:#fff;padding:12px 16px;z-index:5}
+header h1{margin:0;font-size:18px}header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:760px;margin:0 auto;padding:12px 14px 60px}
+a{color:var(--accent)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.bar input{flex:1;min-width:140px;font-size:16px;padding:9px 10px;border:1px solid #b9c0ca;border-radius:8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:6px 12px;font-size:14px}
+.tabs button.on{background:var(--accent);color:#fff}
+h2{font-size:15px;margin:18px 0 6px;color:var(--accent)}
+details{border:1px solid var(--rule);border-radius:10px;margin:7px 0;background:#fff}
+summary{list-style:none;cursor:pointer;padding:11px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary b{font-size:15px}summary span{font-size:12px;color:var(--muted);text-align:right}
+details[open] summary{border-bottom:1px solid var(--rule);background:var(--soft)}
+.body{padding:10px 12px 12px;font-size:15px}.ans{font-weight:700;font-size:16px;margin-bottom:6px}
+.trap{margin-top:8px}.trap b{color:var(--rw)}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:12px 16px;font-weight:600;border:0;font-size:16px}
+.note{font-size:13px;color:var(--muted)}
+:root{--accent:#1f3a5f}
+.clock{font-size:76px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:18px 0 6px;letter-spacing:1px}
+.clock.low{color:#b3261e}.lbl{text-align:center;font-size:17px;font-weight:600}.sub{text-align:center;color:var(--muted);font-size:14px;margin-bottom:14px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}.row .btn.alt{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+select{font-size:16px;padding:9px;border-radius:8px;border:1px solid #b9c0ca;width:100%}
+.done{display:none;text-align:center;font-weight:700;color:#b3261e;font-size:20px;margin:8px 0}
+</style></head><body><header><h1>Module Timer</h1><p>Digital SAT Practice Workbook · Ryan Krug</p></header><main>
+<select id="sel"></select>
+<div class="lbl" id="lbl"></div><div class="sub" id="sub"></div>
+<div class="clock" id="clock">00:00</div><div class="done" id="done">Time is up. Stop and put your pencil down.</div>
+<div class="row"><button class="btn" id="go">Start</button><button class="btn alt" id="reset">Reset</button></div>
+<div class="row" id="desmosRow"><a class="btn" href="https://www.desmos.com/testing/collegeboard/graphing" target="_blank" rel="noopener">Open the Desmos testing calculator</a></div>
+<p class="note">Keep this page open while you work; the timer keeps accurate time even if your screen sleeps. On the real test, Reading and Writing modules are 32 minutes each, Math modules are 35 minutes each, with a 10-minute break between the sections.</p>
+<p class="note"><a href="index.html">All companion pages</a> · SAT is a registered trademark of the College Board, which does not endorse this product.</p>
+</main><script>
+const M=[];
+[1,2,3].forEach(t=>{[['rw','Reading and Writing',32,27],['math','Math',35,22]].forEach(([k,n,min,q])=>{[1,2].forEach(m=>M.push({id:`t${t}-${k}${m}`,name:`Practice Test ${t} · ${n} · Module ${m}`,min,q,math:k==='math'}));});
+ M.push({id:`t${t}-break`,name:`Practice Test ${t} · Break`,min:10,q:0,math:false});});
+M.push({id:'custom-25',name:'Practice set · 25 minutes',min:25,q:0,math:true});
+const sel=document.getElementById('sel');M.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=m.name;sel.appendChild(o);});
+let cur,end=null,left=0,tick=null;
+const clock=document.getElementById('clock'),go=document.getElementById('go');
+function fmt(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function load(id){cur=M.find(m=>m.id===id)||M[0];sel.value=cur.id;left=cur.min*60;end=null;clearInterval(tick);go.textContent='Start';
+ document.getElementById('lbl').textContent=cur.name;document.getElementById('sub').textContent=cur.q?`${cur.q} questions · ${cur.min} minutes`:`${cur.min} minutes`;
+ document.getElementById('desmosRow').style.display=cur.math?'flex':'none';document.getElementById('done').style.display='none';clock.classList.remove('low');clock.textContent=fmt(left);
+ if(location.hash.slice(1)!==cur.id)history.replaceState(null,'','#'+cur.id);}
+function step(){left=(end-Date.now())/1000;clock.textContent=fmt(left);clock.classList.toggle('low',left<=300);
+ if(left<=0){clearInterval(tick);end=null;go.textContent='Start';document.getElementById('done').style.display='block';if(navigator.vibrate)navigator.vibrate([400,200,400]);}}
+go.onclick=()=>{if(end){clearInterval(tick);left=(end-Date.now())/1000;end=null;go.textContent='Resume';}else{if(left<=0)left=cur.min*60;end=Date.now()+left*1000;tick=setInterval(step,250);go.textContent='Pause';document.getElementById('done').style.display='none';}};
+document.getElementById('reset').onclick=()=>load(cur.id);
+sel.onchange=()=>load(sel.value);window.onhashchange=()=>load(location.hash.slice(1));
+load(location.hash.slice(1));
+</script></body></html>
